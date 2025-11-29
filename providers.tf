@@ -1,23 +1,23 @@
+#Terraform block
 terraform {
-  required_version = ">= 1.0.0"
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = ">= 3.5.1"
-    }
+      version = ">= 3.64.0"
+    } 
+  random = {
+    source  = "hashicorp/random"
+    version = ">= 3.5.1"
+  }
   }
 }
 
+
+#Provider block
 provider "azurerm" {
-  features {}
+  features {} 
 }
 
-provider "azurerm" {
-  features {
-    virtual_machine {
-      delete_os_disk_on_deletion = false
-    }
-  }
-  alias = "provider-west-us-2"
+provider "random" {
+  
 }
-
