@@ -1,23 +1,23 @@
 #Resource-1: Create dbtier subnet
 resource "azurerm_subnet" "dbsubnet" {
-  name = "${azurerm_virtual_network.vnet.name}-${var.db_subnet_name}"
-  resource_group_name = azurerm_resource_group.rg.name
+  name                 = "${azurerm_virtual_network.vnet.name}-${var.db_subnet_name}"
+  resource_group_name  = azurerm_resource_group.rg.name
   virtual_network_name = azurerm_virtual_network.vnet.name
-  address_prefixes = var.db_subnet_address 
+  address_prefixes     = var.db_subnet_address
 }
 
 #Resource-2: Create Network security group for db subnet
 resource "azurerm_network_security_group" "dbsubnet-nsg" {
-  name = "${azurerm_subnet.dbsubnet.name}-nsg"
-  location = azurerm_resource_group.rg.location
-  resource_group_name = azurerm_resource_group.rg.name   
+  name                = "${azurerm_subnet.dbsubnet.name}-nsg"
+  location            = azurerm_resource_group.rg.location
+  resource_group_name = azurerm_resource_group.rg.name
 }
 
 #Resource-3: Associate NSG to db subnet
-resource "azurerm_subnet_network_security_group_association" "dbsubnet-nsg-assoc"{
-    depends_on = [ azurerm_network_security_rule.db_nsg_rule_inbound ]
-    subnet_id = azurerm_subnet.dbsubnet.id
-    network_security_group_id = azurerm_network_security_group.dbsubnet-nsg.id
+resource "azurerm_subnet_network_security_group_association" "dbsubnet-nsg-assoc" {
+  depends_on                = [azurerm_network_security_rule.db_nsg_rule_inbound]
+  subnet_id                 = azurerm_subnet.dbsubnet.id
+  network_security_group_id = azurerm_network_security_group.dbsubnet-nsg.id
 }
 
 
@@ -25,15 +25,15 @@ resource "azurerm_subnet_network_security_group_association" "dbsubnet-nsg-assoc
 
 ## locals block for security rules
 locals {
-    db_inbound_ports_map = {
-        "100" : "3306"
-        "110" : "1433"
-        "120" :  "5431"
-    }
+  db_inbound_ports_map = {
+    "100" : "3306"
+    "110" : "1433"
+    "120" : "5431"
+  }
 }
 # 80, 443, 8080, 8081, 9090, 22, 9091
 resource "azurerm_network_security_rule" "db_nsg_rule_inbound" {
-  for_each = local.db_inbound_ports_map
+  for_each                    = local.db_inbound_ports_map
   name                        = "Allow-HTTP-Inbound-${each.value}"
   priority                    = each.key
   direction                   = "Inbound"

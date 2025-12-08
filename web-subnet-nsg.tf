@@ -1,23 +1,23 @@
 #Resource-1: Create webtier subnet
 resource "azurerm_subnet" "websubnet" {
-  name = "${azurerm_virtual_network.vnet.name}-${var.web_subnet_name}"
-  resource_group_name = azurerm_resource_group.rg.name
+  name                 = "${azurerm_virtual_network.vnet.name}-${var.web_subnet_name}"
+  resource_group_name  = azurerm_resource_group.rg.name
   virtual_network_name = azurerm_virtual_network.vnet.name
-  address_prefixes = var.web_subnet_address 
+  address_prefixes     = var.web_subnet_address
 }
 
 #Resource-2: Create Network security group for web subnet
 resource "azurerm_network_security_group" "nwebsubnetsg" {
-  name = "${azurerm_subnet.websubnet.name}-nsg"
-  location = azurerm_resource_group.rg.location
-  resource_group_name = azurerm_resource_group.rg.name   
+  name                = "${azurerm_subnet.websubnet.name}-nsg"
+  location            = azurerm_resource_group.rg.location
+  resource_group_name = azurerm_resource_group.rg.name
 }
 
 #Resource-3: Associate NSG to web subnet
-resource "azurerm_subnet_network_security_group_association" "websubnet-nsg-assoc"{
-    depends_on = [ azurerm_network_security_rule.web_nsg_rule_inbound ]
-    subnet_id = azurerm_subnet.websubnet.id
-    network_security_group_id = azurerm_network_security_group.nwebsubnetsg.id
+resource "azurerm_subnet_network_security_group_association" "websubnet-nsg-assoc" {
+  depends_on                = [azurerm_network_security_rule.web_nsg_rule_inbound]
+  subnet_id                 = azurerm_subnet.websubnet.id
+  network_security_group_id = azurerm_network_security_group.nwebsubnetsg.id
 }
 
 
@@ -25,15 +25,15 @@ resource "azurerm_subnet_network_security_group_association" "websubnet-nsg-asso
 
 ## locals block for security rules
 locals {
-    web_inbound_ports_map = {
-        "100" : "80"
-        "110" : "443"
-        "120" :  "8080"
-    }
+  web_inbound_ports_map = {
+    "100" : "80"
+    "110" : "443"
+    "120" : "8080"
+  }
 }
 # 80, 443, 8080, 8081, 9090, 22, 9091
 resource "azurerm_network_security_rule" "web_nsg_rule_inbound" {
-  for_each = local.web_inbound_ports_map
+  for_each                    = local.web_inbound_ports_map
   name                        = "Allow-HTTP-Inbound-${each.value}"
   priority                    = each.key
   direction                   = "Inbound"
